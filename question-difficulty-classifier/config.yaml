@@ -1,0 +1,66 @@
+# =============================================================================
+# Question Difficulty Classification Model — configuration
+# =============================================================================
+# Central place for every tunable knob.  Training, evaluation, inference and the
+# web app all read from this file so behaviour stays consistent end-to-end.
+
+project:
+  name: question-difficulty-classifier
+  random_state: 42
+
+data:
+  # Domain CSVs (paths are relative to the project root).
+  files:
+    - data/fullstack_questions.csv
+    - data/data_analyst_questions.csv
+    - data/aiml_questions.csv
+    - data/devops_questions.csv
+    - data/aptitude_questions.csv
+  target_column: difficulty_level
+
+split:
+  test_size: 0.15
+  val_size: 0.15
+  n_bins: 20          # coarse bins used for stratification (101 levels is too sparse)
+
+features:
+  use_embeddings: true
+  embedding_model: all-MiniLM-L6-v2
+  tfidf_max_features: 500
+  tfidf_ngram_range: [1, 2]
+  tfidf_min_df: 3
+
+# Baseline XGBoost hyper-parameters.  These are overwritten by the best params
+# found by Optuna when training/tune_hyperparams.py has been run.
+model:
+  objective: reg:squarederror
+  eval_metric: rmse
+  n_estimators: 3000          # capped in practice by early stopping
+  max_depth: 4                # shallow trees -> less memorisation
+  learning_rate: 0.03
+  subsample: 0.7
+  colsample_bytree: 0.5       # each tree sees half the features
+  colsample_bylevel: 0.7
+  reg_alpha: 2.0              # L1 penalty
+  reg_lambda: 10.0            # strong L2 penalty
+  min_child_weight: 10        # require more evidence per split
+  gamma: 1.0                  # minimum loss reduction to split
+  early_stopping_rounds: 60
+
+tuning:
+  n_trials: 40        # Optuna trials (raise for a more exhaustive search)
+  timeout: 1800       # seconds; null to disable
+
+paths:
+  model_dir: models
+  model_file: models/question_difficulty_model.pkl
+  onnx_file: models/question_difficulty_model.onnx
+  reports_dir: reports
+
+# Difficulty band mapping (L0 easiest .. L100 hardest).
+bands:
+  - {name: Foundational, min: 0,  max: 10, color: "#16a34a"}
+  - {name: Easy,         min: 11, max: 25, color: "#eab308"}
+  - {name: Intermediate, min: 26, max: 50, color: "#f97316"}
+  - {name: Advanced,     min: 51, max: 75, color: "#ef4444"}
+  - {name: Expert,       min: 76, max: 100, color: "#b91c1c"}

@@ -1,0 +1,16 @@
+{
+  "rmse": 14.92,
+  "mae": 11.298,
+  "r2": 0.7586,
+  "within_5_acc": 33.14,
+  "within_10_acc": 57.64,
+  "band_acc": 62.62,
+  "n_samples": 2453,
+  "domain_rmse": {
+    "DevOps": 11.074,
+    "Data Analyst": 12.861,
+    "AIML": 14.465,
+    "Full Stack": 14.868,
+    "Aptitude": 20.115
+  }
+}
