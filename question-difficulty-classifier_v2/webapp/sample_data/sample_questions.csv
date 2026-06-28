@@ -1,0 +1,21 @@
+question_id,question,option_a,option_b,option_c,option_d,correct_answer,domain,topic
+NEW_0001,What is a variable in programming?,A named storage location for data,A type of loop,A network protocol,A database table,A,Full Stack,Basics
+NEW_0002,What does the SQL SELECT statement do?,Deletes rows,Retrieves rows from a table,Creates a table,Updates an index,B,Data Analyst,SQL
+NEW_0003,Define overfitting in machine learning.,Model performs well on unseen data,Model memorizes training data and fails to generalize,Model has too few parameters,Model trains too slowly,B,AIML,Model Evaluation
+NEW_0004,What is a Docker container?,A virtual machine with its own kernel,A lightweight isolated runtime that shares the host kernel,A type of load balancer,A cloud storage bucket,B,DevOps,Containers
+NEW_0005,If a train travels 60 km in 45 minutes what is its speed in km/h?,75,80,90,60,B,Aptitude,Speed and Distance
+NEW_0006,Explain the difference between useMemo and useCallback in React.,useMemo memoizes a value while useCallback memoizes a function,They are identical hooks,useCallback is only for class components,useMemo prevents all re-renders,A,Full Stack,React Hooks
+NEW_0007,Design a normalized relational schema to eliminate update anomalies in a multi-tenant SaaS billing system.,Use a single wide table,Apply 3NF with separate tenant invoice and lineitem tables and foreign keys,Store JSON blobs only,Duplicate data across tables,B,Data Analyst,Database Design
+NEW_0008,How would you optimize the inference latency of a large transformer model in production?,Increase batch size indefinitely,Apply quantization distillation and KV-cache with dynamic batching,Disable GPU acceleration,Retrain from scratch every request,B,AIML,Model Optimization
+NEW_0009,Architect a zero-downtime blue-green deployment pipeline with automated rollback on Kubernetes.,Manually restart pods,Use two identical environments with traffic switching and health-gated rollback,Deploy directly to production,Skip health checks,B,DevOps,CI/CD
+NEW_0010,A boat goes 30 km upstream and 44 km downstream in 10 hours; it also goes 40 km upstream and 55 km downstream in 13 hours. Find the speed of the boat in still water.,8 km/h,3 km/h,5 km/h,11 km/h,A,Aptitude,Boats and Streams
+NEW_0011,What is the time complexity of binary search on a sorted array?,O(n),O(log n),O(n log n),O(1),B,AIML,Algorithms
+NEW_0012,Implement debouncing for a search input to reduce API calls.,Call API on every keystroke,Delay the API call until typing pauses using a timer,Cache all results forever,Block the UI thread,B,Full Stack,Performance
+NEW_0013,What does HTTP status code 404 mean?,Server error,Resource not found,Unauthorized,Redirect,B,Full Stack,Web Basics
+NEW_0014,Evaluate the trade-offs between eventual and strong consistency in a distributed datastore.,Strong consistency always scales better,Eventual consistency improves availability and latency at the cost of staleness,They are the same,Eventual consistency guarantees linearizability,B,DevOps,Distributed Systems
+NEW_0015,What is the mean of the numbers 4 8 and 12?,6,8,10,12,B,Aptitude,Averages
+NEW_0016,Describe how gradient descent updates model weights.,It randomly changes weights,It moves weights opposite to the loss gradient scaled by a learning rate,It only updates the bias,It maximizes the loss,B,AIML,Optimization
+NEW_0017,What is a primary key in a database?,A column that allows duplicate values,A column that uniquely identifies each row,A foreign reference,An index on text,B,Data Analyst,SQL
+NEW_0018,Refactor a monolith into microservices while preserving transactional integrity across services.,Use one shared database for everything,Apply the saga pattern with compensating transactions and bounded contexts,Remove all transactions,Call services synchronously in a loop,B,DevOps,Architecture
+NEW_0019,What is a list in Python?,An immutable sequence,An ordered mutable collection of items,A key-value store,A single number,B,Full Stack,Python Basics
+NEW_0020,Analyze why a model has high training accuracy but low validation accuracy and propose fixes.,The model underfits; add layers,The model overfits; add regularization dropout or more data,The data is perfect,Reduce the training set only,B,AIML,Model Evaluation

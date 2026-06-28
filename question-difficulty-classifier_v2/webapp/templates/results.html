@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+{% block title %}Results · Difficulty Classifier{% endblock %}
+
+{% block content %}
+<section class="results-head">
+  <div>
+    <h1>Classification results</h1>
+    <p class="muted">Source file: <strong>{{ filename }}</strong></p>
+  </div>
+  <div class="actions">
+    <a class="btn btn-outline" href="{{ url_for('index') }}">← New upload</a>
+    <a class="btn btn-primary" href="{{ url_for('download', token=token) }}">⬇ Download results CSV</a>
+  </div>
+</section>
+
+<!-- Summary cards -->
+<div class="cards-row">
+  <div class="stat-card">
+    <div class="stat-value">{{ summary.total }}</div>
+    <div class="stat-label">Questions classified</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">L{{ summary.avg_level }}</div>
+    <div class="stat-label">Average difficulty</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">{{ summary.n_domains }}</div>
+    <div class="stat-label">Domains detected</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">L{{ summary.hardest.predicted_level }}</div>
+    <div class="stat-label">Hardest question</div>
+  </div>
+</div>
+
+<!-- Charts -->
+<div class="grid-2">
+  <div class="card">
+    <h2>Overall difficulty bands</h2>
+    <canvas id="bandChart" height="220"></canvas>
+  </div>
+  <div class="card">
+    <h2>Average difficulty by domain</h2>
+    <canvas id="domainAvgChart" height="220"></canvas>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Domain × difficulty band</h2>
+  <p class="muted">How many questions fall into each band, per domain.</p>
+  <canvas id="stackChart" height="120"></canvas>
+</div>
+
+<!-- Domain breakdown cards -->
+<div class="card">
+  <h2>Domain breakdown</h2>
+  <div class="domain-grid">
+    {% for d in summary.domains %}
+    <div class="domain-card">
+      <div class="domain-card-head">
+        <strong>{{ d.domain }}</strong>
+        <span class="pill">avg L{{ d.avg_level }}</span>
+      </div>
+      <div class="muted">{{ d.count }} questions</div>
+      <div class="band-bar">
+        {% for band in summary.band_order %}
+          {% if d.bands[band] > 0 %}
+          <span class="seg" title="{{ band }}: {{ d.bands[band] }}"
+                style="flex: {{ d.bands[band] }}; background: {{ summary.band_colors[band] }}"></span>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Detailed table -->
+<div class="card">
+  <div class="table-head">
+    <h2>Every question, classified</h2>
+    <div class="filters">
+      <input type="text" id="search" placeholder="Search questions…" />
+      <select id="domainFilter"><option value="">All domains</option>
+        {% for d in summary.domains %}<option>{{ d.domain }}</option>{% endfor %}
+      </select>
+      <select id="bandFilter"><option value="">All bands</option>
+        {% for b in summary.band_order %}<option>{{ b }}</option>{% endfor %}
+      </select>
+    </div>
+  </div>
+  <div class="table-scroll">
+    <table class="results-table" id="resultsTable">
+      <thead>
+        <tr>
+          <th>#</th><th>Question</th><th>Domain</th>
+          {% if rows and 'topic' in rows[0] %}<th>Topic</th>{% endif %}
+          <th>Level</th><th>Band</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr data-domain="{{ r.domain }}" data-band="{{ r.difficulty_band }}">
+          <td class="muted">{{ loop.index }}</td>
+          <td class="q-cell">{{ r.question }}</td>
+          <td>{{ r.domain }}</td>
+          {% if 'topic' in r %}<td class="muted">{{ r.topic }}</td>{% endif %}
+          <td><span class="level">L{{ r.predicted_level }}</span></td>
+          <td><span class="band-tag" style="--c: {{ r.band_color }}">{{ r.difficulty_band }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="muted" id="rowcount"></p>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  const SUMMARY = {{ summary | tojson }};
+  const bandOrder = SUMMARY.band_order;
+  const bandColors = bandOrder.map(b => SUMMARY.band_colors[b]);
+
+  // Doughnut: overall band distribution
+  new Chart(document.getElementById('bandChart'), {
+    type: 'doughnut',
+    data: {
+      labels: bandOrder,
+      datasets: [{ data: SUMMARY.band_dist.map(d => d.count), backgroundColor: bandColors, borderWidth: 2, borderColor: '#fff' }]
+    },
+    options: { plugins: { legend: { position: 'bottom' } }, cutout: '60%' }
+  });
+
+  // Bar: avg difficulty by domain
+  new Chart(document.getElementById('domainAvgChart'), {
+    type: 'bar',
+    data: {
+      labels: SUMMARY.domains.map(d => d.domain),
+      datasets: [{ label: 'Avg level', data: SUMMARY.domains.map(d => d.avg_level),
+                   backgroundColor: '#2563eb', borderRadius: 6 }]
+    },
+    options: { indexAxis: 'y', scales: { x: { beginAtZero: true, max: 100 } },
+               plugins: { legend: { display: false } } }
+  });
+
+  // Stacked bar: domain x band
+  new Chart(document.getElementById('stackChart'), {
+    type: 'bar',
+    data: {
+      labels: SUMMARY.domain_band_matrix.map(d => d.domain),
+      datasets: bandOrder.map((b, i) => ({
+        label: b, backgroundColor: bandColors[i],
+        data: SUMMARY.domain_band_matrix.map(d => d[b])
+      }))
+    },
+    options: { responsive: true, scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } },
+               plugins: { legend: { position: 'bottom' } } }
+  });
+
+  // Table filtering
+  const search = document.getElementById('search');
+  const domainF = document.getElementById('domainFilter');
+  const bandF = document.getElementById('bandFilter');
+  const rows = Array.from(document.querySelectorAll('#resultsTable tbody tr'));
+  const rowcount = document.getElementById('rowcount');
+  function applyFilters() {
+    const q = search.value.toLowerCase(), d = domainF.value, b = bandF.value;
+    let shown = 0;
+    rows.forEach(r => {
+      const okQ = r.querySelector('.q-cell').textContent.toLowerCase().includes(q);
+      const okD = !d || r.dataset.domain === d;
+      const okB = !b || r.dataset.band === b;
+      const vis = okQ && okD && okB;
+      r.style.display = vis ? '' : 'none';
+      if (vis) shown++;
+    });
+    rowcount.textContent = `Showing ${shown} of ${rows.length} questions`;
+  }
+  [search, domainF, bandF].forEach(el => el.addEventListener('input', applyFilters));
+  applyFilters();
+</script>
+{% endblock %}

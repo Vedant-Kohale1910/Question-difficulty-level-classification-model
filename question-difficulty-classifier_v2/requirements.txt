@@ -1,0 +1,50 @@
+# =============================================================================
+# Question Difficulty Classification Model — Python dependencies
+# Tested with Python 3.10 – 3.13
+# Install with:  pip install -r requirements.txt
+# =============================================================================
+
+# --- core data / ML ----------------------------------------------------------
+pandas>=2.0
+numpy>=1.24
+scipy>=1.10
+scikit-learn>=1.3
+xgboost>=2.0
+lightgbm>=4.0
+
+# --- NLP / text features -----------------------------------------------------
+sentence-transformers>=2.2     # all-MiniLM-L6-v2 embeddings (pulls torch)
+spacy>=3.6                     # sentence segmentation + NER (optional but used)
+nltk>=3.8
+textstat>=0.7                  # readability scores
+
+# --- hyper-parameter tuning --------------------------------------------------
+optuna>=3.4
+
+# --- serialization -----------------------------------------------------------
+joblib>=1.3
+PyYAML>=6.0
+
+# --- visualisation / evaluation ----------------------------------------------
+matplotlib>=3.7
+seaborn>=0.12
+
+# --- web app (demo) ----------------------------------------------------------
+fastapi>=0.110
+uvicorn[standard]>=0.29
+jinja2>=3.1
+python-multipart>=0.0.9     # required by FastAPI to parse file uploads
+itsdangerous>=2.1           # required for session-based flash messages
+
+# --- optional: ONNX export (uncomment if you need an .onnx artifact) ----------
+# onnxmltools>=1.12
+# onnxconverter-common>=1.14
+# onnxruntime>=1.16
+
+# --- optional: experiment tracking -------------------------------------------
+# mlflow>=2.8
+
+# -----------------------------------------------------------------------------
+# After installing, download the spaCy English model (one-time):
+#     python -m spacy download en_core_web_sm
+# -----------------------------------------------------------------------------

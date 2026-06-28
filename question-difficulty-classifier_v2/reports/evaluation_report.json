@@ -1,0 +1,36 @@
+{
+  "train": {
+    "rmse": 12.329,
+    "mae": 9.267,
+    "r2": 0.8353,
+    "within_5_acc": 40.86,
+    "within_10_acc": 66.3,
+    "band_acc": 68.78,
+    "n_samples": 11442
+  },
+  "val": {
+    "rmse": 15.167,
+    "mae": 11.415,
+    "r2": 0.7502,
+    "within_5_acc": 33.73,
+    "within_10_acc": 57.75,
+    "band_acc": 61.09,
+    "n_samples": 2452
+  },
+  "test": {
+    "rmse": 14.92,
+    "mae": 11.298,
+    "r2": 0.7586,
+    "within_5_acc": 33.14,
+    "within_10_acc": 57.64,
+    "band_acc": 62.62,
+    "n_samples": 2453,
+    "domain_rmse": {
+      "DevOps": 11.074,
+      "Data Analyst": 12.861,
+      "AIML": 14.465,
+      "Full Stack": 14.868,
+      "Aptitude": 20.115
+    }
+  }
+}

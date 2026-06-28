@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}Upload Questions · Difficulty Classifier{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <h1>Classify question difficulty in seconds</h1>
+  <p class="lead">
+    Upload a CSV of new questions and the trained model predicts each one's
+    difficulty level <strong>(L0 – L100)</strong> and band, broken down
+    <strong>domain-wise</strong> with clear charts and a colour-coded table.
+  </p>
+</section>
+
+{% if not model_ready %}
+<div class="flash flash-error">
+  ⚠️ No trained model found. From the project root run
+  <code>python -m training.train</code> first, then refresh this page.
+</div>
+{% endif %}
+
+<div class="grid-2">
+  <div class="card upload-card">
+    <h2>1 · Upload your questions CSV</h2>
+    <form action="{{ url_for('predict') }}" method="post" enctype="multipart/form-data" id="upload-form">
+      <label class="dropzone" id="dropzone">
+        <input type="file" name="file" accept=".csv" id="file-input" hidden />
+        <div class="dropzone-inner">
+          <span class="dz-icon">📄</span>
+          <span class="dz-text" id="dz-text">Drag &amp; drop a CSV here, or click to browse</span>
+          <span class="dz-hint">.csv up to 16 MB</span>
+        </div>
+      </label>
+      <button type="submit" class="btn btn-primary" id="submit-btn" {% if not model_ready %}disabled{% endif %}>
+        Classify questions →
+      </button>
+    </form>
+
+    <div class="overlay" id="overlay" hidden>
+      <div class="overlay-box">
+        <div class="spinner"></div>
+        <div class="overlay-text">Classifying your questions…</div>
+        <div class="muted">Running NLP features + the model. This can take a few seconds.</div>
+      </div>
+    </div>
+    <p class="muted">
+      No sample handy? <a href="{{ url_for('sample') }}">Download a sample CSV</a>
+      and try it.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>2 · Expected CSV format</h2>
+    <p class="muted">Only <code>question</code> is required. Include
+      <code>domain</code> for the domain-wise breakdown; options improve accuracy.</p>
+    <div class="table-scroll">
+      <table class="mini-table">
+        <thead>
+          <tr><th>column</th><th>required</th><th>description</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>question</code></td><td>✅</td><td>The question text</td></tr>
+          <tr><td><code>option_a..d</code></td><td>optional</td><td>Answer options</td></tr>
+          <tr><td><code>domain</code></td><td>optional</td><td>Full Stack / Data Analyst / AIML / DevOps / Aptitude / DSA</td></tr>
+          <tr><td><code>topic</code></td><td>optional</td><td>Sub-topic label</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Difficulty bands</h2>
+  <div class="band-legend">
+    {% for b in bands %}
+      <div class="band-chip" style="--c: {{ b.color }}">
+        <span class="dot"></span>
+        <strong>{{ b.name }}</strong>
+        <span class="muted">L{{ b.min }}–L{{ b.max }}</span>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const input = document.getElementById('file-input');
+  const dz = document.getElementById('dropzone');
+  const dzText = document.getElementById('dz-text');
+  function show(name){ if(name){ dzText.textContent = '📎 ' + name; dz.classList.add('has-file'); } }
+  input.addEventListener('change', () => show(input.files[0] && input.files[0].name));
+  ['dragover','dragenter'].forEach(e => dz.addEventListener(e, ev => { ev.preventDefault(); dz.classList.add('drag'); }));
+  ['dragleave','drop'].forEach(e => dz.addEventListener(e, ev => { ev.preventDefault(); dz.classList.remove('drag'); }));
+  dz.addEventListener('drop', ev => { if(ev.dataTransfer.files.length){ input.files = ev.dataTransfer.files; show(ev.dataTransfer.files[0].name); } });
+
+  // Submit via fetch() so the request is fully under our control and never
+  // blocked by native-form quirks. Shows the overlay, POSTs the file, then
+  // swaps in the returned results page.
+  const form = document.getElementById('upload-form');
+  const overlay = document.getElementById('overlay');
+  const submitBtn = document.getElementById('submit-btn');
+
+  form.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    if (!input.files || input.files.length === 0) {
+      dz.classList.add('drag');
+      dzText.textContent = 'Please choose a CSV file first';
+      return;
+    }
+    overlay.hidden = false;
+    submitBtn.textContent = 'Classifying…';
+    try {
+      const fd = new FormData();
+      fd.append('file', input.files[0]);
+      const resp = await fetch(form.action, { method: 'POST', body: fd, redirect: 'follow' });
+      const html = await resp.text();
+      // Replace the whole document with the response (results page, or the
+      // upload page with a flash message on error).
+      document.open();
+      document.write(html);
+      document.close();
+    } catch (err) {
+      overlay.hidden = true;
+      submitBtn.textContent = 'Classify questions →';
+      alert('Upload failed: ' + err);
+    }
+  });
+</script>
+{% endblock %}
